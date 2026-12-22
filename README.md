@@ -41,6 +41,21 @@ block decoding with 0 to nsym injected errors, and whole symbols for several tex
 levels and versions), plus field identities, a known-answer vector and randomized
 error-correction properties.
 
+## Poster
+
+`poster/poster.pdf` is a print-ready 18 × 24 inch poster of the damage demo: one QR code, broken one
+byte at a time. It reads with up to 13 broken bytes and fails at 14. The art is vector CMYK, the fonts
+are embedded, and nothing runs to the edge, so it needs no bleed.
+
+```bash
+uv run poster/build.py                    # rebuild it; needs uv and Node
+uv run poster/build.py --preview out.png  # also save a picture of it
+```
+
+The build renders the finished PDF, cuts out every code and reads it with ZXing and OpenCV: straight on,
+blurred, dim and at an angle. It fails if a code marked "reads" does not, or if the last one does. Both
+typefaces, Newsreader and IBM Plex Mono, are under the SIL Open Font License (in `poster/fonts/`).
+
 Part of [The Lab](https://github.com/moshejs) — handmade interactive explainers.
 
 ## Credits and sources
