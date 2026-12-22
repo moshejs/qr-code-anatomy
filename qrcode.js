@@ -288,6 +288,11 @@
     const version = forcedVersion || chooseVersion(bytes.length, level);
     if (!version) throw new Error("Message too long for versions 1–10 at level " + level);
     const { ecPerBlock, blocks, totalData } = blockStructure(version, level);
+    // chooseVersion only returns a version that fits; a forced one has to be checked,
+    // or the surplus bits are cut off and the symbol decodes to nothing.
+    if (4 + charCountBits(version) + bytes.length * 8 > totalData * 8) {
+      throw new Error("Message too long for version " + version + " at level " + level);
+    }
 
     // --- build data bit stream ---
     const bb = new BitBuffer();

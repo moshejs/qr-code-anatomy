@@ -68,6 +68,26 @@ test("golden: whole symbols are bit-identical", () => {
   }
 });
 
+test("forced version: text that fits is encoded, text that doesn't is refused", () => {
+  // Byte-mode capacities for versions 1 to 10, from the QR Code standard (ISO/IEC 18004).
+  const capacity = {
+    L: [17, 32, 53, 78, 106, 134, 154, 192, 230, 271],
+    M: [14, 26, 42, 62, 84, 106, 122, 152, 180, 213],
+    Q: [11, 20, 32, 46, 60, 74, 86, 108, 130, 151],
+    H: [7, 14, 24, 34, 44, 58, 64, 84, 98, 119],
+  };
+  for (const [level, sizes] of Object.entries(capacity)) {
+    sizes.forEach((max, i) => {
+      const version = i + 1;
+      const label = `v${version}-${level}, ${max} bytes`;
+      const q = QR.encode("a".repeat(max), level, version);
+      assert.equal(q.version, version, label);
+      assert.equal(QR.decode(q).text, "a".repeat(max), label);
+      assert.throws(() => QR.encode("a".repeat(max + 1), level, version), { message: `Message too long for version ${version} at level ${level}` }, label);
+    });
+  }
+});
+
 /* ---------------- independent checks (do not rely on the old code) ---------------- */
 
 test("field: table multiply agrees with shift-and-add multiply for all pairs", () => {
